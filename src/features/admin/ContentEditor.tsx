@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ContentKind } from "@/server/database";
 import { fields, type Field } from "./fields";
 import { UploadControl } from "./UploadControl";
+import { VerifyGithub } from "./VerifyGithub";
 
 export type EditorRecord = Record<string, unknown>;
 export interface AdminRecord { id: string; draft: EditorRecord; published: boolean; updatedAt: string }
@@ -38,7 +39,7 @@ function payload(value: EditorRecord, kind: ContentKind) {
     result.about ??= "";
     result.links ??= {};
   }
-  if (kind === "publications") { result.summary ??= ""; result.body ??= ""; }
+  if (kind === "publications" || kind === "lab") { result.summary ??= ""; result.body ??= ""; }
   return result;
 }
 
@@ -47,7 +48,8 @@ export function ContentEditor({ kind, record, onSaved, onDelete }: {
 }) {
   const [value, setState] = useState<EditorRecord>(record?.draft ?? (
     kind === "projects" ? { title: "", slug: "", featured: false, technologies: [], media: [] }
-      : { title: "", slug: "", summary: "", body: "" }
+      : kind === "lab" ? { title: "", slug: "", category: "Práctica", summary: "", body: "", media: [] }
+        : { title: "", slug: "", summary: "", body: "" }
   ));
   const [savedId, setSavedId] = useState(record?.id);
   const [message, setMessage] = useState("");
@@ -108,7 +110,7 @@ function FieldControl({ field, value, onChange, disabled }: {
               <UploadControl accept="image/png,image/jpeg,image/webp,video/mp4" onUploaded={(path) => changeRow(index, "src", path)} />
               {["alt", "caption", "captionsPath"].map((key) => <label key={key}>{({ alt: "Descripción accesible", caption: "Pie de foto", captionsPath: "Ruta de subtítulos VTT opcional" } as Record<string,string>)[key]}<input value={String(row[key] ?? "")} onChange={(e) => changeRow(index, key, e.target.value)} /></label>)}
             </> : <>
-              {["title", "institution", "period", "note"].map((key) => <label key={key}>{({ title: "Título", institution: "Institución", period: "Periodo", note: "Nota" } as Record<string,string>)[key]}<input value={String(row[key] ?? "")} onChange={(e) => changeRow(index, key, e.target.value)} /></label>)}
+              {["title", "institution", "period", "note", "englishTitle", "englishNote"].map((key) => <label key={key}>{({ title: "Título", institution: "Institución", period: "Periodo", note: "Nota", englishTitle: "Título en inglés", englishNote: "Nota en inglés" } as Record<string,string>)[key]}<input value={String(row[key] ?? "")} onChange={(e) => changeRow(index, key, e.target.value)} /></label>)}
               <label>Estado<select value={String(row.status ?? "Por confirmar")} onChange={(e) => changeRow(index, "status", e.target.value)}>{["En curso", "Finalizada", "Por confirmar"].map((status) => <option key={status}>{status}</option>)}</select></label>
             </>}
             <button type="button" className="action danger" onClick={() => onChange(rows.filter((_, i) => i !== index))}>Quitar</button>
@@ -118,6 +120,7 @@ function FieldControl({ field, value, onChange, disabled }: {
       </fieldset>
     );
   }
+  if (field.type === "labCategory") return <label>{field.label}<select value={String(value ?? "Práctica")} onChange={(e) => onChange(e.target.value)}>{["Práctica", "Experimento", "Demostración"].map((item) => <option key={item}>{item}</option>)}</select></label>;
   if (field.type === "category") return <label>{field.label}<select value={String(value ?? "")} onChange={(e) => onChange(e.target.value)}><option value="">Por definir</option><option>Académico</option><option>Personal</option></select></label>;
   const stringValue = field.type === "list" && Array.isArray(value) ? value.join("\n") : String(value ?? "");
   return (
@@ -128,6 +131,7 @@ function FieldControl({ field, value, onChange, disabled }: {
           : <input disabled={disabled} value={stringValue} onChange={(e) => onChange(e.target.value)} />}
       </label>
       {field.type === "asset" && <UploadControl onUploaded={onChange} />}
+      {field.path === "repositoryUrl" && <VerifyGithub key={stringValue} url={stringValue} />}
     </div>
   );
 }

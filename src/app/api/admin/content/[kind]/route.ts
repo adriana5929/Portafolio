@@ -32,6 +32,10 @@ export async function PUT(request: Request, { params }: Context) {
     const result = validateContent(kind.data, content);
     if (!result.success) return NextResponse.json({ error: "Revisa los campos del formulario.", details: result.error.issues.map((issue) => issue.path.join(".") + ": " + issue.message) }, { status: 400 });
     const value = result.data;
+    if (kind.data === "projects" && "diagramEdges" in value) {
+      const nodes = Array.isArray(value.diagramNodes) ? value.diagramNodes.length : 0;
+      if (Array.isArray(value.diagramEdges) && value.diagramEdges.some((edge: string) => edge.split("->").some((n) => Number(n.trim()) < 1 || Number(n.trim()) > nodes))) return NextResponse.json({ error: "Las conexiones deben referirse a nodos existentes." }, { status: 400 });
+    }
     if (!validAssetReferences(kind.data, value)) return NextResponse.json({ error: "Archivo inexistente o tipo incompatible." }, { status: 400 });
     if ("slug" in value && value.slug !== id) return invalid();
     const existing = readContent(kind.data, id);

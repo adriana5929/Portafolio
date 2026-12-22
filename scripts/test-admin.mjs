@@ -56,6 +56,7 @@ try {
   const asset = (await response.json()).path;
   assert.equal((await call(asset, "GET", undefined, false)).status, 404);
   const project = { slug: "prueba-persistencia", title: "Prueba de persistencia", featured: false,
+    diagramNodes: ["Nodo A", "Nodo B"], diagramEdges: ["1 -> 2"], algorithmSteps: ["Paso uno", "Paso dos"], english: { title: "Persistence test" },
     technologies: ["Prueba"], media: [{ type: "image", src: asset, alt: "Imagen de prueba" }] };
   const save = (publish, create) => call("/api/admin/content/projects", "PUT", { id: project.slug, content: project, publish, create });
   assert.equal((await save(false, true)).status, 200);
@@ -68,16 +69,39 @@ try {
   project.title = "Cambio en borrador";
   assert.equal((await save(false, false)).status, 200);
   assert.match(await (await call("/proyectos/" + project.slug)).text(), /Prueba de persistencia/);
+  const invalidDiagram = { ...project, diagramEdges: ["1 -> 9"] };
+  assert.equal((await call("/api/admin/content/projects", "PUT", { id: project.slug, content: invalidDiagram, publish: false, create: false })).status, 400);
+  const page = await (await call("/proyectos/" + project.slug)).text();
+  assert.match(page, /Nodo A/);
+  assert.match(page, /Paso uno/);
+  const english = await fetch(origin + "/proyectos/" + project.slug, { headers: { Cookie: "portfolio-locale=en" } });
+  assert.match(await english.text(), /Persistence test/);
+  const lab = { slug: "laboratorio-prueba", title: "Laboratorio de prueba", category: "Experimento", summary: "Resumen", body: "Documentación", media: [], english: { title: "Lab test" } };
+  assert.equal((await call("/api/admin/content/lab", "PUT", { id: lab.slug, content: lab, publish: false, create: true })).status, 200);
+  assert.equal((await call("/laboratorio/" + lab.slug)).status, 404);
+  assert.equal((await call("/api/admin/content/lab", "PUT", { id: lab.slug, content: lab, publish: true, create: false })).status, 200);
+  assert.equal((await call("/laboratorio/" + lab.slug)).status, 200);
+  assert.match(await (await fetch(origin + "/laboratorio", { headers: { Cookie: "portfolio-locale=en" } })).text(), /Lab test/);
+  assert.equal((await call("/api/admin/github", "POST", { url: "https://example.com/a/b" })).status, 400);
+  assert.equal((await call("/api/admin/github", "POST", { url: "https://github.com/octocat/Hello-World" }, false)).status, 401);
+  if (process.env.TEST_GITHUB_URL) {
+    const verified = await call("/api/admin/github", "POST", { url: process.env.TEST_GITHUB_URL });
+    assert.equal(verified.status, 200, "GitHub no pudo verificar el repositorio solicitado.");
+    const metadata = await verified.json();
+    assert.ok(metadata.name && metadata.checkedAt);
+  }
   const profileRows = await (await call("/api/admin/content/profile")).json();
   const profile = profileRows[0].draft;
   profile.about = "Perfil de prueba persistente";
   assert.equal((await call("/api/admin/content/profile", "PUT", { id: "main", content: profile, publish: true, create: false })).status, 200);
   assert.match(await (await call("/")).text(), /Perfil de prueba persistente/);
-  const publication = { slug: "publicacion-prueba", title: "Publicación de prueba", summary: "Resumen", body: "Contenido" };
+  const publication = { english: { title: "Learning test" }, slug: "publicacion-prueba", title: "Publicación de prueba", summary: "Resumen", body: "Contenido" };
   assert.equal((await call("/api/admin/content/publications", "PUT", { id: publication.slug, content: publication, publish: true, create: true })).status, 200);
   assert.equal((await call("/publicaciones/" + publication.slug)).status, 200);
+  assert.match(await (await fetch(origin + "/publicaciones/" + publication.slug, { headers: { Cookie: "portfolio-locale=en" } })).text(), /Learning test/);
   await stop();
   await start();
+  assert.equal((await call("/laboratorio/" + lab.slug)).status, 200);
   assert.match(await (await call("/proyectos/" + project.slug)).text(), /Prueba de persistencia/);
   assert.match(await (await call("/")).text(), /Perfil de prueba persistente/);
   assert.equal((await call(asset, "GET", undefined, false)).status, 200);

@@ -1,26 +1,21 @@
 import Link from "next/link";
 import { Network } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { LanguageToggle } from "@/components/ui/LanguageToggle";
+import { getLocale } from "@/server/locale";
+import { dictionary } from "@/i18n/locale";
 
-export function SiteHeader() {
-  return (
-    <header className="site-header">
-      <div className="shell nav-inner">
-        <Link href="/#inicio" className="brand" aria-label="Portafolio, inicio">
-          <span className="brand-mark"><Network size={22} aria-hidden="true" /></span>
-          Portafolio
-        </Link>
-        <nav className="nav-links" aria-label="Navegación principal">
-          <Link href="/#inicio">Inicio</Link>
-          <Link href="/#sobre-mi">Sobre mí</Link>
-          <Link href="/#formacion">Formación</Link>
-          <Link href="/proyectos">Proyectos</Link>
-          <Link href="/publicaciones">Publicaciones</Link>
-          <Link href="/admin">Administración</Link>
-          <Link href="/#contacto">Contacto</Link>
-          <ThemeToggle />
-        </nav>
-      </div>
-    </header>
-  );
+export async function SiteHeader() {
+  const locale = await getLocale();
+  const t = dictionary(locale);
+  return <header className="site-header"><div className="shell nav-inner">
+    <Link href="/#inicio" className="brand"><span className="brand-mark"><Network size={22} aria-hidden="true" /></span>{t.portfolio}</Link>
+    <nav className="nav-links" aria-label={locale === "es" ? "Navegación principal" : "Main navigation"}>
+      <Link href="/#inicio">{t.home}</Link><Link href="/#sobre-mi">{t.about}</Link>
+      <Link href="/#formacion">{t.education}</Link><Link href="/proyectos">{t.projects}</Link>
+      <Link href="/laboratorio">{t.lab}</Link><Link href="/publicaciones">{t.blog}</Link>
+      <Link href="/#contacto">{t.contact}</Link><Link href="/admin">{t.admin}</Link>
+      <LanguageToggle locale={locale} /><ThemeToggle locale={locale} />
+    </nav>
+  </div></header>;
 }

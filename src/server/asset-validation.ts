@@ -2,6 +2,7 @@ import { database, type ContentKind } from "@/server/database";
 import type { Project } from "@/types/project";
 import type { PersonalProfile } from "@/types/profile";
 import type { Publication } from "@/types/publication";
+import type { LabEntry } from "@/types/lab";
 
 export function validAssetReferences(kind: ContentKind, value: unknown) {
   const references: { path?: string; allowed: string[] }[] = [];
@@ -14,6 +15,8 @@ export function validAssetReferences(kind: ContentKind, value: unknown) {
     for (const item of project.media) {
       references.push({ path: item.src, allowed: item.type === "image" ? images : ["video/mp4"] });
     }
+  } else if (kind === "lab") {
+    for (const item of (value as LabEntry).media) references.push({ path: item.src, allowed: item.type === "image" ? images : ["video/mp4"] });
   } else {
     references.push({ path: (value as Publication).documentPath, allowed: ["application/pdf"] });
   }

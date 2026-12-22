@@ -11,6 +11,7 @@ const url = z.string().url().refine((s) => /^https?:\/\//i.test(s));
 const entry = z.object({
   title: short.min(1), institution: short.optional(), period: short.optional(),
   status: z.enum(["En curso", "Finalizada", "Por confirmar"]), note: optionalText,
+  englishTitle: short.optional(), englishNote: optionalText,
 }).strict();
 const media = z.object({
   type: z.enum(["image", "video"]), src: localAsset, alt: short.min(1),
@@ -21,6 +22,7 @@ const profile = z.object({
   universityConfirmed: z.boolean(), photoPath: localAsset.optional(), about: text,
   education: z.array(entry).max(100), timeline: z.array(entry).max(100),
   skills: z.array(short.min(1)).max(100), interests: z.array(short.min(1)).max(100), goals: z.array(short.min(1)).max(100),
+  english: z.object({ degree: short.optional(), about: optionalText, skills: z.array(short.min(1)).max(100).optional(), interests: z.array(short.min(1)).max(100).optional(), goals: z.array(short.min(1)).max(100).optional() }).strict().optional(),
   links: z.object({
     github: url.optional(), linkedin: url.optional(), email: z.string().email().optional(), resumePath: localAsset.optional(),
   }).strict(),
@@ -32,15 +34,27 @@ const project = z.object({
   algorithms: optionalText, timeComplexity: optionalText, spaceComplexity: optionalText,
   challenges: optionalText, learnings: optionalText, repositoryUrl: url.optional(), demoUrl: url.optional(),
   media: z.array(media).max(100),
+  diagramNodes: z.array(short.min(1)).max(12).optional(),
+  diagramEdges: z.array(z.string().regex(/^\d+\s*->\s*\d+$/)).max(24).optional(),
+  algorithmSteps: z.array(short.min(1)).max(100).optional(),
+  english: z.object({ title: short.optional(), description: optionalText, problem: optionalText, solution: optionalText, contribution: optionalText, architecture: optionalText, algorithms: optionalText, timeComplexity: short.optional(), spaceComplexity: short.optional(), challenges: optionalText, learnings: optionalText }).strict().optional(),
 }).strict();
 const publication = z.object({
   slug, title: short.min(1), summary: short, body: text, documentPath: localAsset.optional(),
+  english: z.object({ title: short.optional(), summary: short.optional(), body: optionalText }).strict().optional(),
 }).strict();
 
-export const kindSchema = z.enum(["profile", "projects", "publications"]);
+const lab = z.object({
+  slug, title: short.min(1), category: z.enum(["Práctica", "Experimento", "Demostración"]),
+  summary: short, body: text, demoUrl: url.optional(), media: z.array(media).max(100),
+  english: z.object({ title: short.optional(), summary: short.optional(), body: optionalText }).strict().optional(),
+}).strict();
+
+export const kindSchema = z.enum(["profile", "projects", "publications", "lab"]);
 export const idSchema = slug;
 export function validateContent(kind: ContentKind, data: unknown) {
   if (kind === "profile") return profile.safeParse(data);
   if (kind === "projects") return project.safeParse(data);
+  if (kind === "lab") return lab.safeParse(data);
   return publication.safeParse(data);
 }

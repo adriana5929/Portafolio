@@ -11,6 +11,6 @@ export default async function AdminPage() {
     return listContent(kind).map((row) => ({ id: row.id, draft: JSON.parse(row.draft), published: row.published !== null, updatedAt: row.updated_at }));
   }
   return <main id="contenido" className="shell project-page"><Dashboard initial={{
-    profile: records("profile"), projects: records("projects"), publications: records("publications"),
+    profile: records("profile"), projects: records("projects"), publications: records("publications"), lab: records("lab"),
   }} /></main>;
 }
