@@ -1,9 +1,9 @@
-import { projects } from "@/data/projects";
+import { publishedContent } from "@/server/database";
+import type { Project } from "@/types/project";
 
 export function getProjects() {
-  return projects;
+  return publishedContent<Project>("projects");
 }
-
 export function getProjectBySlug(slug: string) {
-  return projects.find((project) => project.slug === slug);
+  return getProjects().find((project) => project.slug === slug);
 }

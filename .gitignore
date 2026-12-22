@@ -10,3 +10,9 @@ next-env.d.ts
 *.log
 .vercel/
 .DS_Store
+.data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+.next-verify/

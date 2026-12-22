@@ -5,9 +5,11 @@ import { Entrance } from "@/components/motion/Entrance";
 import { SystemDiagram } from "@/components/visuals/SystemDiagram";
 import { ProfileSection } from "@/components/profile/ProfileSection";
 import { AcademicList } from "@/components/profile/AcademicList";
-import { personalProfile as profile } from "@/data/profile";
+import { getProfile } from "@/services/profile";
+import type { PersonalProfile } from "@/types/profile";
 
-export function PortfolioHome() {
+export function PortfolioHome({ profileOverride }: { profileOverride?: PersonalProfile }) {
+  const profile = profileOverride ?? getProfile();
   return (
     <main id="contenido" className="shell">
       <div id="inicio" className="hero profile-hero">
@@ -25,7 +27,7 @@ export function PortfolioHome() {
           </section>
         </Entrance>
         {profile.photoPath ? (
-          <div className="profile-photo"><Image src={profile.photoPath} alt={`Fotografía de ${profile.name}`} fill sizes="(max-width: 800px) 90vw, 40vw" /></div>
+          <div className="profile-photo"><Image unoptimized src={profile.photoPath} alt={`Fotografía de ${profile.name}`} fill sizes="(max-width: 800px) 90vw, 40vw" /></div>
         ) : <SystemDiagram />}
       </div>
 
