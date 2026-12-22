@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowDown, BookOpen, Download, GitBranch, GraduationCap, Mail, ExternalLink, UserRound } from "lucide-react";
 import Image from "next/image";
 import { Entrance } from "@/components/motion/Entrance";
@@ -17,7 +18,8 @@ export function PortfolioHome() {
             <p className="profile-degree"><GraduationCap size={20} aria-hidden="true" /> Estudiante de {profile.degree}</p>
             <p className="hero-description">{profile.university}{!profile.universityConfirmed && " · Por confirmar"}</p>
             <div className="hero-actions">
-              <a href="#sobre-mi" className="action action-primary">Conocer mi perfil <ArrowDown size={17} aria-hidden="true" /></a>
+              <Link href="/proyectos" className="action action-primary">Explorar proyectos <ArrowDown size={17} aria-hidden="true" /></Link>
+              <a href="#sobre-mi" className="action action-secondary">Conocer mi perfil</a>
               {profile.links.resumePath && <a href={profile.links.resumePath} download className="action action-secondary"><Download size={17} aria-hidden="true" /> Hoja de vida</a>}
             </div>
           </section>

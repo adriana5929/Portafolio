@@ -1,6 +1,30 @@
+export type ProjectCategory = "Académico" | "Personal";
+
+export interface ProjectMedia {
+  type: "image" | "video";
+  src: string;
+  alt: string;
+  caption?: string;
+  captionsPath?: string;
+}
+
 export interface Project {
-  id: string;
+  slug: string;
   title: string;
-  summary: string;
+  category?: ProjectCategory;
+  featured: boolean;
+  description?: string;
+  problem?: string;
+  solution?: string;
+  contribution?: string;
   technologies: string[];
+  architecture?: string;
+  algorithms?: string;
+  timeComplexity?: string;
+  spaceComplexity?: string;
+  challenges?: string;
+  learnings?: string;
+  repositoryUrl?: string;
+  demoUrl?: string;
+  media: ProjectMedia[];
 }

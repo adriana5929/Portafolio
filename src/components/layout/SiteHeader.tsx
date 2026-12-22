@@ -14,6 +14,7 @@ export function SiteHeader() {
           <Link href="/#inicio">Inicio</Link>
           <Link href="/#sobre-mi">Sobre mí</Link>
           <Link href="/#formacion">Formación</Link>
+          <Link href="/proyectos">Proyectos</Link>
           <Link href="/#contacto">Contacto</Link>
           <ThemeToggle />
         </nav>
