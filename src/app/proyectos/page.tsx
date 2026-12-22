@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/server/seo";
 import { ProjectGallery } from "@/features/projects/ProjectGallery";
 import { getProjects } from "@/services/projects";
 import { getLocale } from "@/server/locale";
@@ -13,3 +14,4 @@ export default async function ProjectsPage() {
     <ProjectGallery projects={getProjects().map((item) => localProject(item, locale))} locale={locale} />
   </main>;
 }
+export const metadata = pageMetadata("Proyectos", "Proyectos académicos y personales.", "/proyectos");

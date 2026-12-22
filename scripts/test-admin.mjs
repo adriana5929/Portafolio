@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { spawn } from "node:child_process";
 import { randomBytes, scryptSync } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -39,6 +40,18 @@ async function call(route, method = "GET", body, authenticated = true) {
 }
 try {
   await start();
+  for (const route of ["/", "/proyectos", "/laboratorio", "/publicaciones", "/admin", "/proyectos/solieduc"]) {
+    const page = await call(route, "GET", undefined, false);
+    assert.equal(page.status, 200, route);
+    assert.equal(page.headers.get("x-content-type-options"), "nosniff");
+    const html = await page.text();
+    assert.match(html, /<main[ >]/, route);
+    assert.match(html, /<h1[ >]/, route);
+    assert.match(html, /<html[^>]*lang="es"/, route);
+  }
+  assert.equal((await call("/proyectos/no-existe")).status, 404);
+  assert.equal((await call("/sitemap.xml")).status, 200);
+  assert.match(await (await call("/robots.txt")).text(), /Disallow: \/admin/);
   assert.equal((await call("/api/admin/content/projects")).status, 401);
   assert.equal((await call("/api/auth/login", "POST", { password: "incorrecta" })).status, 401);
   let response = await call("/api/auth/login", "POST", { password });
@@ -50,10 +63,12 @@ try {
   response = await call("/api/admin/content/projects", "PUT", { id: "invalid", create: true, publish: true, content: { title: "" } });
   assert.equal(response.status, 400);
   const form = new FormData();
-  form.set("file", new Blob([Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWZ0AAAAASUVORK5CYII=", "base64")], { type: "image/png" }), "test.png");
+  form.set("file", new Blob([await sharp({ create: { width: 2, height: 2, channels: 3, background: "#10b981" } }).png().toBuffer()], { type: "image/png" }), "test.png");
   response = await call("/api/admin/upload", "POST", form);
   assert.equal(response.status, 200);
-  const asset = (await response.json()).path;
+  const uploaded = await response.json();
+  assert.equal(uploaded.mime, "image/webp");
+  const asset = uploaded.path;
   assert.equal((await call(asset, "GET", undefined, false)).status, 404);
   const project = { slug: "prueba-persistencia", title: "Prueba de persistencia", featured: false,
     diagramNodes: ["Nodo A", "Nodo B"], diagramEdges: ["1 -> 2"], algorithmSteps: ["Paso uno", "Paso dos"], english: { title: "Persistence test" },

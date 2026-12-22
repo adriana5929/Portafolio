@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/server/seo";
 import Link from "next/link";
 import { getLocale } from "@/server/locale";
 import { dictionary } from "@/i18n/locale";
@@ -15,3 +16,4 @@ export default async function LabPage() {
     </article>)}</div> : <p className="profile-muted">{t.noLab}</p>}
   </main>;
 }
+export const metadata = pageMetadata("Laboratorio", "Prácticas, experimentos y demostraciones.", "/laboratorio");
