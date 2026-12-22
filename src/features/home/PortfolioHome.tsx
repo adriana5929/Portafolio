@@ -25,7 +25,7 @@ export async function PortfolioHome({ profileOverride }: { profileOverride?: Per
   ];
   return <main id="contenido">
     <section className="landing-hero" aria-labelledby="hero-title">
-      <div className="shell landing-inner">
+      <div className={profile.photoPath ? "shell landing-inner has-photo" : "shell landing-inner"}>
         <Entrance><div className="landing-copy">
           <p className="code-label">{"/* "}{t.academicPortfolio}{" */"}</p>
           <h1 id="hero-title">{english ? "Hi, I’m" : "Hola, soy"} {profile.name}<span className="hero-subtitle">{t.student} {profile.degree === "Ingeniería de Sistemas" ? t.degree : profile.degree}.</span></h1>
@@ -33,7 +33,7 @@ export async function PortfolioHome({ profileOverride }: { profileOverride?: Per
           <div className="hero-actions"><Link href="/proyectos" className="action action-primary">{english ? "View projects" : "Ver proyectos"} <ArrowRight size={17} aria-hidden="true" /></Link>
             <Link href="/sobre-mi" className="action action-secondary">{t.profile}</Link></div>
         </div></Entrance>
-        {profile.photoPath && <div className="landing-photo"><Image unoptimized src={profile.photoPath} alt={profile.name} fill sizes="(max-width: 800px) 90vw, 32vw" /></div>}
+        {profile.photoPath && <div className="landing-photo"><Image unoptimized src={profile.photoPath} alt={profile.name} fill sizes="(max-width: 800px) 70vw, 360px" /></div>}
       </div>
     </section>
     <section className="shell module-section" aria-labelledby="modules-title">
