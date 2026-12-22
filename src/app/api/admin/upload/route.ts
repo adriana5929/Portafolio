@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { authenticated, originAllowed } from "@/server/auth";
 import { database } from "@/server/database";
+import { optimizeImage } from "@/server/image-processing";
 
 const maxSize = 8 * 1024 * 1024;
 function detect(bytes: Buffer) {
@@ -23,9 +24,14 @@ export async function POST(request: Request) {
     const form = await new Response(new Uint8Array(body), { headers: { "Content-Type": request.headers.get("content-type") ?? "" } }).formData();
     const file = form.get("file");
     if (!(file instanceof File) || file.size === 0 || file.size > maxSize) return NextResponse.json({ error: "Archivo inválido o superior a 8 MB." }, { status: 400 });
-    const bytes = Buffer.from(await file.arrayBuffer());
-    const mime = detect(bytes);
-    if (!mime || mime !== file.type) return NextResponse.json({ error: "Solo se admiten PNG, JPEG, WebP, PDF y MP4 válidos." }, { status: 400 });
+    let bytes = Buffer.from(await file.arrayBuffer());
+    let mime = detect(bytes);
+    if (!mime && file.type === "text/vtt" && bytes.toString("utf8", 0, 7) === "WEBVTT") mime = "text/vtt";
+    if (!mime || mime !== file.type) return NextResponse.json({ error: "Solo se admiten PNG, JPEG, WebP, PDF, MP4 y VTT válidos." }, { status: 400 });
+    if (mime.startsWith("image/")) {
+      bytes = await optimizeImage(bytes);
+      mime = "image/webp";
+    }
     const id = randomUUID();
     database().prepare("INSERT INTO assets (id,mime,name,bytes) VALUES (?,?,?,?)").run(id, mime, file.name.slice(0, 200), bytes);
     return NextResponse.json({ path: `/api/media/${id}`, mime });

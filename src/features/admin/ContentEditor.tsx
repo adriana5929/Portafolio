@@ -108,6 +108,7 @@ function FieldControl({ field, value, onChange, disabled }: {
               <label>Tipo<select value={String(row.type ?? "image")} onChange={(e) => changeRow(index, "type", e.target.value)}><option value="image">Imagen</option><option value="video">Video</option></select></label>
               <label>Ruta del archivo<input value={String(row.src ?? "")} onChange={(e) => changeRow(index, "src", e.target.value)} /></label>
               <UploadControl accept="image/png,image/jpeg,image/webp,video/mp4" onUploaded={(path) => changeRow(index, "src", path)} />
+              {row.type === "video" && <UploadControl accept="text/vtt,.vtt" onUploaded={(path) => changeRow(index, "captionsPath", path)} />}
               {["alt", "caption", "captionsPath"].map((key) => <label key={key}>{({ alt: "Descripción accesible", caption: "Pie de foto", captionsPath: "Ruta de subtítulos VTT opcional" } as Record<string,string>)[key]}<input value={String(row[key] ?? "")} onChange={(e) => changeRow(index, key, e.target.value)} /></label>)}
             </> : <>
               {["title", "institution", "period", "note", "englishTitle", "englishNote"].map((key) => <label key={key}>{({ title: "Título", institution: "Institución", period: "Periodo", note: "Nota", englishTitle: "Título en inglés", englishNote: "Nota en inglés" } as Record<string,string>)[key]}<input value={String(row[key] ?? "")} onChange={(e) => changeRow(index, key, e.target.value)} /></label>)}

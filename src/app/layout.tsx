@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -7,7 +8,8 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Portafolio | Ingeniería de Sistemas",
+  metadataBase: new URL(siteConfig.url),
+  title: { default: "Portafolio | Ingeniería de Sistemas", template: "%s | Portafolio" },
   description: "Portafolio académico y profesional de Ingeniería de Sistemas.",
 };
 

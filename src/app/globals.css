@@ -220,3 +220,21 @@ button { cursor: pointer; }
   .technical-diagram { grid-template-columns: 1fr; }
   .technical-diagram svg { grid-row: auto; }
 }
+.nav-controls { display: flex; align-items: center; gap: 8px; }
+.mobile-navigation { display: none; position: relative; }
+.mobile-navigation summary { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 9px; border: 1px solid var(--line); border-radius: 10px; list-style: none; }
+.mobile-navigation summary::-webkit-details-marker { display: none; }
+.mobile-navigation nav { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; min-width: 180px; display: grid; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #0003; }
+.mobile-navigation nav a { padding: 9px 12px; border-radius: 6px; }
+.mobile-navigation nav a:hover { background: var(--surface-alt); }
+@media (max-width: 1050px) {
+  .desktop-navigation { display: none; }
+  .mobile-navigation { display: block; }
+  .nav-inner { flex-wrap: nowrap; }
+}
+@media (max-width: 400px) {
+  .brand { font-size: 14px; }
+  .nav-inner { gap: 5px; }
+  .nav-controls { gap: 4px; }
+  .mobile-navigation summary { padding: 6px; }
+}

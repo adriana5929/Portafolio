@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/server/seo";
 import Link from "next/link";
 import { getPublications } from "@/services/publications";
 import { getLocale } from "@/server/locale";
@@ -15,3 +16,4 @@ export default async function PublicationsPage() {
     </article>)}</div> : <p className="profile-muted">{t.noPosts}</p>}
   </main>;
 }
+export const metadata = pageMetadata("Bitácora", "Publicaciones y aprendizajes.", "/publicaciones");

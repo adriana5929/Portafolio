@@ -1,64 +1,89 @@
 # Portafolio de Ingeniería de Sistemas
 
-Portafolio con Next.js, React, TypeScript y Tailwind. Incluye proyectos, publicaciones, perfil académico y un panel privado.
+Portafolio académico de Adriana Milena Noscue Dagua. Presenta el perfil, la formación, proyectos, una bitácora y un laboratorio. El panel privado permite editar contenido, guardar borradores y publicar versiones.
 
-## Requisitos
+## Tecnologías
 
-- Node.js 22.13 o superior con `node:sqlite` y npm.
-- Un disco local persistente con permisos de escritura.
+- Next.js 16 con App Router, React 19 y TypeScript.
+- Tailwind CSS, Framer Motion y Lucide React.
+- SQLite mediante `node:sqlite`, Zod y Sharp.
+- ESLint para análisis estático.
 
-## Inicio local
+## Arquitectura
 
-1. Ejecuta `npm ci`.
-2. Copia `.env.example` a `.env.local` si necesitas configurar rutas u origen. En PowerShell puedes usar `Copy-Item .env.example .env.local`.
-3. Ejecuta `npm run setup:admin` en una terminal interactiva. Elige una contraseña de al menos 14 caracteres. El comando guarda únicamente su hash en `.env.local`.
-4. Ejecuta `npm run dev`.
-5. Abre http://localhost:3000 y entra al enlace Administración.
+Las rutas y los endpoints viven en `src/app`. Los componentes de servidor leen contenido publicado mediante `src/services`. El panel utiliza componentes de cliente y API autenticadas. `src/server` concentra persistencia, sesiones, validación y procesamiento de archivos. Los borradores y las versiones públicas se guardan por separado en SQLite.
 
-Reinicia el servidor después de cambiar las variables. Si usas otro puerto, ajusta `PORTFOLIO_ORIGIN` al origen exacto del navegador. Sin contraseña configurada el acceso permanece deshabilitado.
+## Estructura
 
-## Uso del panel
+```text
+src/
+  app/          Rutas públicas, administración y API
+  components/   Componentes visuales compartidos
+  features/     Módulos de inicio, proyectos, terminal y panel
+  services/     Lectura de contenido publicado
+  server/       Base de datos, seguridad y validación
+  types/        Contratos TypeScript
+  data/         Datos iniciales para una base nueva
+  i18n/         Textos y traducciones
+  config/       Configuración pública
+scripts/        Configuración del administrador y pruebas
+```
 
-- Selecciona Perfil y formación, Proyectos o Publicaciones.
-- Guarda un borrador para conservar cambios privados.
-- Abre la vista previa del borrador guardado desde una sesión autenticada.
-- Publicar cambios actualiza la versión visible al público.
-- Eliminar un proyecto o publicación elimina también su versión pública.
-- Carga imágenes PNG, JPEG o WebP, documentos PDF y videos MP4 de hasta 8 MB. Completa el texto alternativo de las imágenes y los subtítulos de los videos cuando corresponda.
+## Instalación en Windows
 
-Los datos iniciales se copian desde `src/data` al crear la base por primera vez. Después se editan desde el panel.
+Instala Node.js 22.13 o superior con npm. En PowerShell, abre la carpeta del proyecto y ejecuta
 
-## Persistencia y despliegue
+```powershell
+npm ci
+Copy-Item .env.example .env.local
+npm run setup:admin
+npm run dev
+```
 
-SQLite almacena contenido, archivos y sesiones en `PORTFOLIO_DB_PATH`. Por defecto se usa la carpeta de datos local del sistema, fuera de OneDrive. En Windows es `%LOCALAPPDATA%/PortafolioIngenieriaSistemas/portfolio.sqlite`. Los borradores y las versiones publicadas se guardan por separado. Las consultas usan parámetros y SQLite opera en modo WAL.
+El asistente de configuración solicita una contraseña de al menos 14 caracteres y guarda su hash en `.env.local`. Abre http://localhost:3000. Reinicia el servidor si cambias las variables.
 
-Esta solución simplifica el desarrollo y es adecuada para un despliegue Node.js de una sola instancia con volumen persistente. En producción configura una ruta absoluta en ese volumen, permisos restringidos, copias de seguridad y `PORTFOLIO_ORIGIN` con la URL HTTPS pública. Configura `ADMIN_PASSWORD_HASH` como secreto del servidor. Nunca uses prefijos `NEXT_PUBLIC_` para secretos.
+## Variables de entorno
 
-No alojes la base activa en una carpeta sincronizada por OneDrive ni en un sistema de archivos de red. Para respaldarla, detén la aplicación y copia la base junto con sus archivos WAL/SHM si existen, o usa la función de respaldo en línea de SQLite. Protege los respaldos porque contienen datos privados.
+| Variable | Uso |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | URL pública absoluta para enlaces canónicos y sitemap. |
+| `PORTFOLIO_ORIGIN` | Origen exacto permitido para operaciones administrativas, incluido el puerto. |
+| `PORTFOLIO_DB_PATH` | Ruta absoluta opcional a una base SQLite en disco persistente. |
+| `ADMIN_PASSWORD_HASH` | Hash generado por `npm run setup:admin`. Mantener secreto. |
+| `PORTFOLIO_BUILD_DIR` | Directorio de compilación opcional. Usar el mismo al compilar e iniciar. |
 
-Los despliegues serverless con disco efímero y las réplicas múltiples requieren migrar la persistencia a PostgreSQL y los archivos a almacenamiento de objetos. La capa `src/server/database.ts` concentra el acceso para facilitar esa migración. Para producción pública considera añadir análisis antimalware de archivos y monitorización de intentos de acceso.
+La base predeterminada se guarda en el directorio de datos local del sistema. En Windows se ubica bajo `%LOCALAPPDATA%/PortafolioIngenieriaSistemas`. Evita guardar la base activa en OneDrive. No compartas `.env.local` ni respaldos.
 
-## Seguridad
+## Uso y administración
 
-La sesión usa un token aleatorio, almacenado mediante hash en SQLite, con cookie HttpOnly, SameSite Strict y Secure en HTTPS. Las operaciones privadas comprueban sesión y origen en el servidor. La contraseña se deriva con scrypt y sal aleatoria. El acceso tiene límite global de intentos. Cambiar el hash invalida las sesiones existentes. Los archivos se limitan por tamaño y se comprueban por firma y tipo declarado. Las comprobaciones de firma no sustituyen un análisis antimalware.
+Abre /admin e inicia sesión con la contraseña configurada. Selecciona perfil, proyectos, bitácora o laboratorio. Crea o edita un registro, guarda el borrador y abre su vista previa. Publicar actualiza la versión pública. Eliminar un registro elimina también su versión pública.
+
+Las imágenes cargadas se convierten a WebP con un máximo de 1920 píxeles por lado. Se admiten archivos de hasta 8 MB. Añade texto alternativo a las imágenes. Los documentos PDF y videos MP4 se conservan en la base. Los diagramas de proyecto usan nodos numerados y conexiones como `1 -> 2`.
+
+La terminal pública admite help, about, projects, skills, contact y clear. El selector de idioma conserva la preferencia en una cookie. Las traducciones de contenido se editan en el panel y, si faltan, se muestra el texto original. Los datos técnicos y enlaces deben completarse con información verificada. La verificación de GitHub consulta su API pública.
 
 ## Verificación
 
-- `npm run lint`
-- `npm run typecheck`
-- `npm run build`
-- `npm run test:admin` después de compilar
+```powershell
+npm run lint
+npm run typecheck
+npm run build
+npm run test:admin
+```
 
-La prueba de integración usa una base temporal y credenciales aleatorias. Comprueba autenticación, autorización, origen, archivos, borradores, publicación, perfil, reinicio y cierre de sesión.
+Las pruebas de administración usan una base temporal, una contraseña aleatoria y un servidor local aislado. Comprueban acceso, validaciones, borradores, publicación, archivos y persistencia tras reiniciar.
 
-Si OneDrive bloquea `.next`, se puede definir `PORTFOLIO_BUILD_DIR` con otro directorio de compilación dentro del proyecto y usar la misma variable al iniciar la compilación. Evita ejecutar dos servidores sobre el mismo directorio de compilación.
-## Funcionalidades públicas
+## Despliegue en Vercel
 
-- La terminal acepta help, about, projects, skills, contact y clear. Solo consulta contenido del portafolio y no ejecuta comandos del sistema.
-- El laboratorio se administra desde su pestaña en el panel. La bitácora utiliza la sección Publicaciones.
-- El selector cambia entre español e inglés y conserva la preferencia en una cookie. Las traducciones editables se configuran en el panel. Cuando faltan, se muestra el contenido original.
-- La línea de tiempo utiliza la formación publicada en el perfil.
-- En proyectos puedes definir nodos y conexiones para un diagrama. Escribe conexiones como 1 -> 2 usando el número de cada nodo. Los pasos del algoritmo se muestran cuando se han añadido.
-- La verificación de GitHub consulta repositorios públicos mediante su API. El panel permite verificar una URL de repositorio y guarda los datos confirmados con su fecha. Si GitHub no responde, el enlace sigue disponible. Las solicitudes públicas están sujetas a los límites de GitHub.
+La versión actual requiere un disco persistente y utiliza SQLite. Las funciones de Vercel tienen un sistema de archivos de solo lectura con espacio temporal por instancia. Por ello, el panel actual necesita una migración de persistencia antes de desplegarse allí.
 
-Para probar la integración real de GitHub después de compilar, define TEST_GITHUB_URL con una URL pública válida antes de ejecutar npm run test:admin.
+1. Migra la capa `src/server/database.ts` a una base PostgreSQL administrada, incluidas sesiones, límites de acceso y archivos. Adapta las consultas y sus consumidores a operaciones asíncronas. Para archivos grandes considera almacenamiento de objetos.
+2. Configura la conexión y los secretos en las variables del proyecto de Vercel. Usa la URL HTTPS definitiva para `NEXT_PUBLIC_SITE_URL` y `PORTFOLIO_ORIGIN`.
+3. Configura el proyecto como Next.js, selecciona una versión de Node compatible y ejecuta la compilación.
+4. Tras migrar y con autorización para desplegar, verifica inicio de sesión, carga de archivos y persistencia entre instancias.
+
+Consulta la [documentación de funciones de Vercel](https://vercel.com/docs/functions/runtimes) y la [guía de almacenamiento](https://vercel.com/docs/storage). Para ejecutar el código actual en producción, utiliza un servidor Node.js de una sola instancia con volumen persistente, HTTPS y copias de seguridad protegidas.
+
+## Seguridad y mantenimiento
+
+Las sesiones usan cookies HttpOnly y SameSite Strict, con Secure en HTTPS. El servidor valida el origen de las escrituras, limita intentos de acceso y valida datos y archivos. Las contraseñas se derivan con scrypt. Mantén Node.js y las dependencias actualizados. Revisa periódicamente los respaldos y considera análisis antimalware para archivos públicos.
