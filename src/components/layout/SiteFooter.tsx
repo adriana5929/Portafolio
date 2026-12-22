@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { personalProfile } from "@/data/profile";
+import { getProfile } from "@/services/profile";
 
 export function SiteFooter() {
+  const personalProfile = getProfile();
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">

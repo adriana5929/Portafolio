@@ -8,7 +8,7 @@ export function ProjectMediaGallery({ media }: { media: ProjectMedia[] }) {
       {media.map((item) => (
         <figure key={item.src} className="media-item">
           {item.type === "image" ? (
-            <div className="media-image"><Image src={item.src} alt={item.alt} fill sizes="(max-width: 800px) 90vw, 50vw" /></div>
+            <div className="media-image"><Image unoptimized src={item.src} alt={item.alt} fill sizes="(max-width: 800px) 90vw, 50vw" /></div>
           ) : (
             <video controls preload="metadata" aria-label={item.alt}>
               <source src={item.src} />
