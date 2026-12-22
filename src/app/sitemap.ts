@@ -6,7 +6,7 @@ import { getLabEntries } from "@/services/lab";
 
 export const dynamic = "force-dynamic";
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["/", "/proyectos", "/publicaciones", "/laboratorio",
+  const paths = ["/", "/proyectos", "/publicaciones", "/laboratorio", "/sobre-mi", "/formacion", "/habilidades", "/contacto", "/terminal",
     ...getProjects().map((p) => `/proyectos/${p.slug}`),
     ...getPublications().map((p) => `/publicaciones/${p.slug}`),
     ...getLabEntries().map((p) => `/laboratorio/${p.slug}`)];

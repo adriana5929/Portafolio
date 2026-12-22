@@ -18,3 +18,5 @@ next-env.d.ts
 .next-verify/
 
 .next-audit/
+
+.next-design/

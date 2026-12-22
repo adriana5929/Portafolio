@@ -1,27 +1,30 @@
 import Link from "next/link";
-import { Network } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
-import { MobileNavigation } from "@/components/layout/MobileNavigation";
+import { PortfolioNavigation } from "@/components/layout/PortfolioNavigation";
 import { getLocale } from "@/server/locale";
 import { dictionary } from "@/i18n/locale";
+import { getProfile } from "@/services/profile";
 
 export async function SiteHeader() {
   const locale = await getLocale();
   const t = dictionary(locale);
-  const label = locale === "es" ? "Navegación principal" : "Main navigation";
-  const links = [
-    { href: "/#inicio", label: t.home }, { href: "/#sobre-mi", label: t.about },
-    { href: "/#formacion", label: t.education }, { href: "/proyectos", label: t.projects },
+  const firstName = getProfile().name.split(" ")[0].toLowerCase();
+  const primary = [
+    { href: "/", label: t.home }, { href: "/proyectos", label: t.projects },
+    { href: "/sobre-mi", label: t.about }, { href: "/contacto", label: t.contact },
+  ];
+  const extra = [
+    { href: "/formacion", label: t.education }, { href: "/habilidades", label: t.skills },
     { href: "/laboratorio", label: t.lab }, { href: "/publicaciones", label: t.blog },
-    { href: "/#contacto", label: t.contact }, { href: "/admin", label: t.admin },
+    { href: "/terminal", label: t.terminal }, { href: "/admin", label: t.admin },
   ];
   return <header className="site-header"><div className="shell nav-inner">
-    <Link href="/#inicio" className="brand"><span className="brand-mark"><Network size={22} aria-hidden="true" /></span>{t.portfolio}</Link>
-    <nav className="nav-links desktop-navigation" aria-label={label}>
-      {links.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
-    </nav>
-    <div className="nav-controls"><LanguageToggle locale={locale} /><ThemeToggle locale={locale} />
-      <MobileNavigation links={links} label={locale === "es" ? "Menú" : "Menu"} /></div>
+    <Link href="/" className="code-brand" aria-label={t.home}>&lt;{firstName} /&gt;</Link>
+    <div className="header-right"><PortfolioNavigation primary={primary} extra={extra}
+      label={locale === "es" ? "Navegación principal" : "Main navigation"} more={locale === "es" ? "Más" : "More"}
+      menu={locale === "es" ? "Menú" : "Menu"} />
+      <div className="nav-controls"><LanguageToggle locale={locale} /><ThemeToggle locale={locale} /></div>
+    </div>
   </div></header>;
 }

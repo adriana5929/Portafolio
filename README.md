@@ -87,3 +87,8 @@ Consulta la [documentación de funciones de Vercel](https://vercel.com/docs/func
 ## Seguridad y mantenimiento
 
 Las sesiones usan cookies HttpOnly y SameSite Strict, con Secure en HTTPS. El servidor valida el origen de las escrituras, limita intentos de acceso y valida datos y archivos. Las contraseñas se derivan con scrypt. Mantén Node.js y las dependencias actualizados. Revisa periódicamente los respaldos y considera análisis antimalware para archivos públicos.
+## Navegación por módulos
+
+La portada enlaza a las páginas de proyectos, perfil, formación, habilidades, laboratorio, bitácora, terminal y contacto. La navegación mantiene acceso al panel administrativo y a los controles de idioma y tema.
+
+La página de contacto muestra los enlaces publicados en el perfil. El formulario guarda los mensajes en la bandeja privada del panel, disponible en Mensajes de contacto. El visitante recibe una confirmación al guardarse. Los mensajes incluyen nombre y correo para responder y pueden eliminarse desde la bandeja.
