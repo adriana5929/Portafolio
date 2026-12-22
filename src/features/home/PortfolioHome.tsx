@@ -28,7 +28,11 @@ export async function PortfolioHome({ profileOverride }: { profileOverride?: Per
       <div className={profile.photoPath ? "shell landing-inner has-photo" : "shell landing-inner"}>
         <Entrance><div className="landing-copy">
           <p className="code-label">{"/* "}{t.academicPortfolio}{" */"}</p>
-          <h1 id="hero-title">{english ? "Hi, I’m" : "Hola, soy"} {profile.name}<span className="hero-subtitle">{t.student} {profile.degree === "Ingeniería de Sistemas" ? t.degree : profile.degree}.</span></h1>
+          <h1 id="hero-title">
+            <span className="hero-greeting">{english ? "Hi, I’m" : "Hola, soy"}</span>
+            <span className="hero-name">{profile.name}</span>
+            <span className="hero-subtitle">{t.student} {profile.degree === "Ingeniería de Sistemas" ? t.degree : profile.degree}.</span>
+          </h1>
           <p className="landing-description">{profile.about}</p>
           <div className="hero-actions"><Link href="/proyectos" className="action action-primary">{english ? "View projects" : "Ver proyectos"} <ArrowRight size={17} aria-hidden="true" /></Link>
             <Link href="/sobre-mi" className="action action-secondary">{t.profile}</Link></div>
