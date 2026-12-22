@@ -40,7 +40,7 @@ async function call(route, method = "GET", body, authenticated = true) {
 }
 try {
   await start();
-  for (const route of ["/", "/proyectos", "/laboratorio", "/publicaciones", "/admin", "/proyectos/solieduc"]) {
+  for (const route of ["/", "/proyectos", "/laboratorio", "/publicaciones", "/admin", "/proyectos/solieduc", "/sobre-mi", "/formacion", "/habilidades", "/contacto", "/terminal"]) {
     const page = await call(route, "GET", undefined, false);
     assert.equal(page.status, 200, route);
     assert.equal(page.headers.get("x-content-type-options"), "nosniff");
@@ -114,6 +114,12 @@ try {
   assert.equal((await call("/api/admin/content/publications", "PUT", { id: publication.slug, content: publication, publish: true, create: true })).status, 200);
   assert.equal((await call("/publicaciones/" + publication.slug)).status, 200);
   assert.match(await (await fetch(origin + "/publicaciones/" + publication.slug, { headers: { Cookie: "portfolio-locale=en" } })).text(), /Learning test/);
+  assert.equal((await call("/api/contacto", "POST", { name: "Prueba", email: "incorrecto", message: "Hola" }, false)).status, 400);
+  assert.equal((await fetch(origin + "/api/contacto", { method: "POST", headers: { Origin: "https://example.com" }, body: "{}" })).status, 403);
+  assert.equal((await call("/api/contacto", "POST", { name: "Prueba", email: "test@example.com", message: "Mensaje privado de prueba" }, false)).status, 200);
+  assert.notEqual((await call("/admin/mensajes", "GET", undefined, false)).status, 200);
+  assert.match(await (await call("/admin/mensajes")).text(), /Mensaje privado de prueba/);
+  assert.equal((await call("/api/admin/mensajes?id=invalid", "DELETE", undefined, false)).status, 401);
   await stop();
   await start();
   assert.equal((await call("/laboratorio/" + lab.slug)).status, 200);

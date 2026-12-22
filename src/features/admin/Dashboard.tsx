@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ContentKind } from "@/server/database";
 import { ContentEditor, type AdminRecord } from "./ContentEditor";
@@ -42,7 +43,7 @@ export function Dashboard({ initial }: { initial: Records }) {
   return (
     <div className="admin-dashboard">
       <div className="admin-title"><div><span className="eyebrow">Área privada</span><h1>Panel administrativo</h1></div>
-        <button className="action action-secondary" onClick={() => void logout()}>Cerrar sesión</button>
+        <div className="resource-links"><Link className="action action-secondary" href="/admin/mensajes">Mensajes de contacto</Link><button className="action action-secondary" onClick={() => void logout()}>Cerrar sesión</button></div>
       </div>
       <div className="admin-tabs" aria-label="Secciones administrativas">
         {(Object.keys(labels) as ContentKind[]).map((item) => <button key={item} aria-pressed={kind === item} className="action action-secondary"
