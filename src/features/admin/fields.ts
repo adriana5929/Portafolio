@@ -5,12 +5,12 @@ export interface Field { path: string; label: string; type: FieldType }
 
 export const fields: Record<ContentKind, Field[]> = {
   profile: [
+    { path: "photoPath", label: "Foto de portada", type: "asset" },
     { path: "name", label: "Nombre", type: "text" },
     { path: "degree", label: "Carrera", type: "text" },
     { path: "university", label: "Universidad", type: "text" },
     { path: "universityConfirmed", label: "Universidad confirmada", type: "boolean" },
     { path: "about", label: "Sobre mí", type: "long" },
-    { path: "photoPath", label: "Fotografía", type: "asset" },
     { path: "education", label: "Formación", type: "entries" },
     { path: "timeline", label: "Línea de tiempo", type: "entries" },
     { path: "skills", label: "Habilidades, una por línea", type: "list" },

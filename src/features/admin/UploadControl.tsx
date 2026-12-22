@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-export function UploadControl({ onUploaded, accept = "image/png,image/jpeg,image/webp,application/pdf,video/mp4" }: {
-  onUploaded: (path: string) => void; accept?: string;
+export function UploadControl({ onUploaded, accept = "image/png,image/jpeg,image/webp,application/pdf,video/mp4", label = "Cargar archivo (máximo 8 MB)" }: {
+  onUploaded: (path: string) => void; accept?: string; label?: string;
 }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,7 +24,7 @@ export function UploadControl({ onUploaded, accept = "image/png,image/jpeg,image
   }
   return (
     <div className="upload-control">
-      <label>Cargar archivo (máximo 8 MB)
+      <label>{label}
         <input type="file" accept={accept} disabled={busy} onChange={(event) => {
           void upload(event.target.files?.[0]);
           event.target.value = "";

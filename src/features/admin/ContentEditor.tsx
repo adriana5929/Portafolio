@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { ContentKind } from "@/server/database";
 import { fields, type Field } from "./fields";
 import { UploadControl } from "./UploadControl";
@@ -123,6 +124,17 @@ function FieldControl({ field, value, onChange, disabled }: {
   }
   if (field.type === "labCategory") return <label>{field.label}<select value={String(value ?? "Práctica")} onChange={(e) => onChange(e.target.value)}>{["Práctica", "Experimento", "Demostración"].map((item) => <option key={item}>{item}</option>)}</select></label>;
   if (field.type === "category") return <label>{field.label}<select value={String(value ?? "")} onChange={(e) => onChange(e.target.value)}><option value="">Por definir</option><option>Académico</option><option>Personal</option></select></label>;
+  if (field.path === "photoPath") {
+    const src = String(value ?? "");
+    const preview = /^\/(?!\/)[a-zA-Z0-9_./-]+$/.test(src) && !src.includes("..");
+    return <div className="editor-field photo-editor">
+      <h3>Foto de portada</h3>
+      <p className="profile-muted">Carga una imagen JPG, PNG o WebP. Aparecerá circular al publicar el perfil.</p>
+      {preview && <div className="photo-editor-preview"><Image unoptimized src={src} alt="Vista previa de la fotografía" width={112} height={112} /></div>}
+      <UploadControl label="Seleccionar foto de portada" accept="image/png,image/jpeg,image/webp" onUploaded={onChange} />
+      {src && <button type="button" className="action action-secondary" onClick={() => onChange("")}>Quitar fotografía</button>}
+    </div>;
+  }
   const stringValue = field.type === "list" && Array.isArray(value) ? value.join("\n") : String(value ?? "");
   return (
     <div className="editor-field">
