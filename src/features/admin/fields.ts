@@ -1,6 +1,6 @@
 import type { ContentKind } from "@/server/database";
 
-export type FieldType = "text" | "long" | "list" | "boolean" | "category" | "asset" | "entries" | "media";
+export type FieldType = "text" | "long" | "list" | "boolean" | "category" | "asset" | "entries" | "media" | "labCategory";
 export interface Field { path: string; label: string; type: FieldType }
 
 export const fields: Record<ContentKind, Field[]> = {
@@ -20,6 +20,11 @@ export const fields: Record<ContentKind, Field[]> = {
     { path: "links.linkedin", label: "URL de LinkedIn", type: "text" },
     { path: "links.email", label: "Correo público", type: "text" },
     { path: "links.resumePath", label: "Hoja de vida PDF", type: "asset" },
+    { path: "english.degree", label: "Carrera en inglés", type: "text" },
+    { path: "english.about", label: "Sobre mí en inglés", type: "long" },
+    { path: "english.skills", label: "Habilidades en inglés, una por línea", type: "list" },
+    { path: "english.interests", label: "Intereses en inglés, uno por línea", type: "list" },
+    { path: "english.goals", label: "Objetivos en inglés, uno por línea", type: "list" },
   ],
   projects: [
     { path: "title", label: "Nombre", type: "text" },
@@ -39,7 +44,21 @@ export const fields: Record<ContentKind, Field[]> = {
     { path: "learnings", label: "Aprendizajes", type: "long" },
     { path: "repositoryUrl", label: "URL del repositorio", type: "text" },
     { path: "demoUrl", label: "URL de demostración", type: "text" },
+    { path: "diagramNodes", label: "Nodos de arquitectura, uno por línea", type: "list" },
+    { path: "diagramEdges", label: "Conexiones por número, una por línea (1 -> 2)", type: "list" },
+    { path: "algorithmSteps", label: "Pasos del algoritmo, uno por línea", type: "list" },
+    ...["title", "description", "problem", "solution", "contribution", "architecture", "algorithms", "timeComplexity", "spaceComplexity", "challenges", "learnings"].map((key): Field => ({ path: "english." + key, label: key + " en inglés", type: "long" })),
     { path: "media", label: "Galería multimedia", type: "media" },
+  ],
+  lab: [
+    { path: "title", label: "Título", type: "text" },
+    { path: "slug", label: "Identificador de URL", type: "text" },
+    { path: "category", label: "Tipo", type: "labCategory" },
+    { path: "summary", label: "Resumen", type: "text" },
+    { path: "body", label: "Documentación", type: "long" },
+    { path: "demoUrl", label: "URL de demostración", type: "text" },
+    { path: "media", label: "Evidencias multimedia", type: "media" },
+    ...["title", "summary", "body"].map((key): Field => ({ path: "english." + key, label: key + " en inglés", type: "long" })),
   ],
   publications: [
     { path: "title", label: "Título", type: "text" },
@@ -47,5 +66,6 @@ export const fields: Record<ContentKind, Field[]> = {
     { path: "summary", label: "Resumen", type: "text" },
     { path: "body", label: "Contenido", type: "long" },
     { path: "documentPath", label: "Documento PDF", type: "asset" },
+    ...["title", "summary", "body"].map((key): Field => ({ path: "english." + key, label: key + " en inglés", type: "long" })),
   ],
 };

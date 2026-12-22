@@ -4,4 +4,5 @@ export interface Publication {
   summary: string;
   body: string;
   documentPath?: string;
+  english?: { title?: string; summary?: string; body?: string };
 }

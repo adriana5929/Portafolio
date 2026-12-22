@@ -52,3 +52,13 @@ La sesión usa un token aleatorio, almacenado mediante hash en SQLite, con cooki
 La prueba de integración usa una base temporal y credenciales aleatorias. Comprueba autenticación, autorización, origen, archivos, borradores, publicación, perfil, reinicio y cierre de sesión.
 
 Si OneDrive bloquea `.next`, se puede definir `PORTFOLIO_BUILD_DIR` con otro directorio de compilación dentro del proyecto y usar la misma variable al iniciar la compilación. Evita ejecutar dos servidores sobre el mismo directorio de compilación.
+## Funcionalidades públicas
+
+- La terminal acepta help, about, projects, skills, contact y clear. Solo consulta contenido del portafolio y no ejecuta comandos del sistema.
+- El laboratorio se administra desde su pestaña en el panel. La bitácora utiliza la sección Publicaciones.
+- El selector cambia entre español e inglés y conserva la preferencia en una cookie. Las traducciones editables se configuran en el panel. Cuando faltan, se muestra el contenido original.
+- La línea de tiempo utiliza la formación publicada en el perfil.
+- En proyectos puedes definir nodos y conexiones para un diagrama. Escribe conexiones como 1 -> 2 usando el número de cada nodo. Los pasos del algoritmo se muestran cuando se han añadido.
+- La verificación de GitHub consulta repositorios públicos mediante su API. El panel permite verificar una URL de repositorio y guarda los datos confirmados con su fecha. Si GitHub no responde, el enlace sigue disponible. Las solicitudes públicas están sujetas a los límites de GitHub.
+
+Para probar la integración real de GitHub después de compilar, define TEST_GITHUB_URL con una URL pública válida antes de ejecutar npm run test:admin.

@@ -51,7 +51,7 @@ export function database() {
   return db;
 }
 
-export type ContentKind = "profile" | "projects" | "publications";
+export type ContentKind = "profile" | "projects" | "publications" | "lab";
 export type ContentRow = { kind: ContentKind; id: string; draft: string; published: string | null; updated_at: string };
 
 export function listContent(kind: ContentKind) {

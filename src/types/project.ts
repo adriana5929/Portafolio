@@ -27,4 +27,8 @@ export interface Project {
   repositoryUrl?: string;
   demoUrl?: string;
   media: ProjectMedia[];
+  diagramNodes?: string[];
+  diagramEdges?: string[];
+  algorithmSteps?: string[];
+  english?: Partial<Pick<Project, "title" | "description" | "problem" | "solution" | "contribution" | "architecture" | "algorithms" | "timeComplexity" | "spaceComplexity" | "challenges" | "learnings">>;
 }

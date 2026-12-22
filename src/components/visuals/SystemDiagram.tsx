@@ -1,7 +1,9 @@
-export function SystemDiagram() {
+import type { Locale } from "@/i18n/locale";
+
+export function SystemDiagram({ locale = "es" }: { locale?: Locale }) {
   return (
-    <div className="system-visual" role="img" aria-label="Diagrama conceptual de un sistema conectado a tres nodos">
-      <div className="visual-top" aria-hidden="true"><span>SYS / 01</span><span>ARQUITECTURA</span></div>
+    <div className="system-visual" role="img" aria-label={locale === "es" ? "Diagrama conceptual de un sistema conectado a tres nodos" : "Conceptual diagram of a system connected to three nodes"}>
+      <div className="visual-top" aria-hidden="true"><span>SYS / 01</span><span>{locale === "es" ? "ARQUITECTURA" : "ARCHITECTURE"}</span></div>
       <svg viewBox="0 0 420 270" fill="none" aria-hidden="true">
         <g stroke="var(--line)" strokeWidth="1.2">
           <circle cx="210" cy="135" r="100" />
@@ -21,7 +23,7 @@ export function SystemDiagram() {
         <circle cx="110" cy="135" r="3" fill="var(--indigo)" />
         <circle cx="310" cy="135" r="3" fill="var(--indigo)" />
       </svg>
-      <div className="visual-bottom" aria-hidden="true"><span>● SISTEMA CONECTADO</span><span>FIG. 01</span></div>
+      <div className="visual-bottom" aria-hidden="true"><span>{locale === "es" ? "● SISTEMA CONECTADO" : "● CONNECTED SYSTEM"}</span><span>FIG. 01</span></div>
     </div>
   );
 }

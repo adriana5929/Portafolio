@@ -6,7 +6,7 @@ import type { ContentKind } from "@/server/database";
 import { ContentEditor, type AdminRecord } from "./ContentEditor";
 
 type Records = Record<ContentKind, AdminRecord[]>;
-const labels: Record<ContentKind, string> = { profile: "Perfil y formación", projects: "Proyectos", publications: "Publicaciones" };
+const labels: Record<ContentKind, string> = { profile: "Perfil y formación", projects: "Proyectos", publications: "Bitácora", lab: "Laboratorio" };
 
 export function Dashboard({ initial }: { initial: Records }) {
   const router = useRouter();
