@@ -1,9 +1,12 @@
+import Link from "next/link";
+import { personalProfile } from "@/data/profile";
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">
-        <p className="footer-text">Portafolio · Ingeniería de Sistemas</p>
-        <p className="footer-text"><a href="#inicio">Volver al inicio ↑</a></p>
+        <p className="footer-text">{personalProfile.name} · {personalProfile.degree}</p>
+        <p className="footer-text"><Link href="/#inicio">Volver al inicio ↑</Link></p>
       </div>
     </footer>
   );

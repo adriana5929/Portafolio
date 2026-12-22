@@ -1,49 +1,71 @@
-import { ArrowDown, Layers3, CodeXml, Database, Workflow } from "lucide-react";
+import { ArrowDown, BookOpen, Download, GitBranch, GraduationCap, Mail, ExternalLink, UserRound } from "lucide-react";
+import Image from "next/image";
 import { Entrance } from "@/components/motion/Entrance";
-import { BentoCard } from "@/components/ui/BentoCard";
 import { SystemDiagram } from "@/components/visuals/SystemDiagram";
-
-const areas = [
-  { icon: CodeXml, index: "01", title: "Desarrollo de software", description: "Interfaces y aplicaciones construidas con atención a la experiencia de usuario." },
-  { icon: Database, index: "02", title: "Datos y sistemas", description: "Modelado de información y diseño de soluciones para organizar datos.", tone: "indigo" as const },
-  { icon: Workflow, index: "03", title: "Arquitectura", description: "Análisis de componentes, procesos y decisiones de diseño de sistemas." },
-];
+import { ProfileSection } from "@/components/profile/ProfileSection";
+import { AcademicList } from "@/components/profile/AcademicList";
+import { personalProfile as profile } from "@/data/profile";
 
 export function PortfolioHome() {
   return (
     <main id="contenido" className="shell">
-      <div id="inicio" className="hero">
+      <div id="inicio" className="hero profile-hero">
         <Entrance>
           <section className="hero-copy" aria-labelledby="hero-title">
-            <span className="eyebrow"><span className="status-dot" /> Ingeniería de Sistemas</span>
-            <h1 id="hero-title">Diseñar software.<br /><span>Conectar sistemas.</span></h1>
-            <p className="hero-description">Mi espacio académico y profesional para explorar proyectos, decisiones técnicas y aprendizajes en tecnología.</p>
+            <span className="eyebrow"><span className="status-dot" /> Portafolio académico</span>
+            <h1 id="hero-title">{profile.name}</h1>
+            <p className="profile-degree"><GraduationCap size={20} aria-hidden="true" /> Estudiante de {profile.degree}</p>
+            <p className="hero-description">{profile.university}{!profile.universityConfirmed && " · Por confirmar"}</p>
             <div className="hero-actions">
-              <a href="#areas" className="action action-primary">Explorar áreas <ArrowDown size={17} aria-hidden="true" /></a>
-              <a href="#enfoque" className="action action-secondary">Mi enfoque</a>
+              <a href="#sobre-mi" className="action action-primary">Conocer mi perfil <ArrowDown size={17} aria-hidden="true" /></a>
+              {profile.links.resumePath && <a href={profile.links.resumePath} download className="action action-secondary"><Download size={17} aria-hidden="true" /> Hoja de vida</a>}
             </div>
           </section>
         </Entrance>
-        <SystemDiagram />
+        {profile.photoPath ? (
+          <div className="profile-photo"><Image src={profile.photoPath} alt={`Fotografía de ${profile.name}`} fill sizes="(max-width: 800px) 90vw, 40vw" /></div>
+        ) : <SystemDiagram />}
       </div>
-      <section id="areas" className="section" aria-labelledby="areas-title">
-        <div className="section-heading">
-          <div><span className="section-kicker">01 / ÁREAS</span><h2 id="areas-title">Áreas de interés</h2></div>
-          <p className="section-note">Campos de exploración académica</p>
+
+      <ProfileSection id="sobre-mi" index="01" title="Sobre mí">
+        <div className="focus-panel"><span className="card-icon"><UserRound size={22} aria-hidden="true" /></span><p>{profile.about}</p></div>
+      </ProfileSection>
+
+      <ProfileSection id="formacion" index="02" title="Formación académica">
+        <AcademicList entries={profile.education} universityConfirmed={profile.universityConfirmed} />
+      </ProfileSection>
+
+      <ProfileSection id="trayectoria" index="03" title="Línea de tiempo académica">
+        <AcademicList entries={profile.timeline} universityConfirmed={profile.universityConfirmed} timeline />
+      </ProfileSection>
+
+      <ProfileSection id="habilidades" index="04" title="Habilidades técnicas">
+        <ProfileItems items={profile.skills} empty="Habilidades por completar." />
+      </ProfileSection>
+      <ProfileSection id="intereses" index="05" title="Intereses profesionales">
+        <ProfileItems items={profile.interests} empty="Intereses por completar." />
+      </ProfileSection>
+      <ProfileSection id="objetivos" index="06" title="Objetivos profesionales">
+        <ProfileItems items={profile.goals} empty="Objetivos por completar." />
+      </ProfileSection>
+
+      <ProfileSection id="contacto" index="07" title="Contacto y recursos">
+        <div className="resource-links">
+          {profile.links.github && <a className="action action-secondary" href={profile.links.github} target="_blank" rel="noopener noreferrer"><GitBranch size={18} aria-hidden="true" /> GitHub</a>}
+          {profile.links.linkedin && <a className="action action-secondary" href={profile.links.linkedin} target="_blank" rel="noopener noreferrer"><ExternalLink size={18} aria-hidden="true" /> LinkedIn</a>}
+          {profile.links.email && <a className="action action-secondary" href={`mailto:${profile.links.email}`}><Mail size={18} aria-hidden="true" /> Correo</a>}
+          {profile.links.resumePath && <a className="action action-secondary" href={profile.links.resumePath} download><Download size={18} aria-hidden="true" /> Descargar hoja de vida</a>}
         </div>
-        <div className="bento-grid">
-          {areas.map((area) => <BentoCard key={area.index} {...area} />)}
-        </div>
-      </section>
-      <section id="enfoque" className="section" aria-labelledby="enfoque-title">
-        <div className="section-heading">
-          <div><span className="section-kicker">02 / ENFOQUE</span><h2 id="enfoque-title">Cómo construyo</h2></div>
-        </div>
-        <div className="focus-panel">
-          <span className="card-icon indigo"><Layers3 size={22} aria-hidden="true" /></span>
-          <p>Parto del problema, organizo la solución en componentes y documento las decisiones para facilitar su evolución.</p>
-        </div>
-      </section>
+        {(!profile.links.linkedin || !profile.links.email || !profile.links.resumePath) && (
+          <p className="profile-muted"><BookOpen size={16} aria-hidden="true" /> Recursos pendientes de configurar.</p>
+        )}
+      </ProfileSection>
     </main>
   );
+}
+
+function ProfileItems({ items, empty }: { items: string[]; empty: string }) {
+  return items.length ? (
+    <ul className="profile-tags">{items.map((item) => <li key={item}>{item}</li>)}</ul>
+  ) : <p className="profile-muted">{empty}</p>;
 }
